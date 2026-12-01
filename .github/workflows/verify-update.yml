@@ -106,8 +106,10 @@ jobs:
           if [ -n "${PR_INPUT:-}" ]; then
             PR="$PR_INPUT"
           else
+            # majorの更新(ラベル major)は、自動の検証・マージの対象にしない(手動で見る)。
+            # PR番号を明示したときだけ、majorでも検証する。
             PR=$(gh_api "$API/repos/$REPO/pulls?state=open&per_page=50&sort=created&direction=asc" \
-              | jq -r '[.[] | select(.user.login=="renovate[bot]" and (.head.ref|startswith("renovate/")))][0].number // empty')
+              | jq -r '[.[] | select(.user.login=="renovate[bot]" and (.head.ref|startswith("renovate/")) and ([.labels[].name] | index("major") | not))][0].number // empty')
           fi
           if [ -z "$PR" ]; then echo "no candidate PR"; exit 0; fi
 
