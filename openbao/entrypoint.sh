@@ -21,12 +21,23 @@ s3_alive() {
 mkdir -p /tmp/empty
 rclone serve http /tmp/empty --addr ":${PORT:-10000}" >/dev/null 2>&1 &
 (
+  n=0
   while :; do
     if [ -e /tmp/nb/stable ] && s3_alive \
        && NB_DAEMON_ADDR=unix:///tmp/nb/netbird.sock netbird status 2>/dev/null | grep -qi "Management: Connected"; then
       : > /tmp/empty/healthz
     else
       rm -f /tmp/empty/healthz
+    fi
+    # 約60秒ごとに、S3 を自分で1回叩く（認証なし → Access Denied のログが出る）。
+    # rclone は、リクエストが来ないと何もログに出さないので、ログの死活監視（LOG-01）用の心拍にする。
+    # 専用のパス /__hb を使い、VRL 側で、本物の拒否（s3_denied）と区別する。失敗しても何もしない。
+    n=$((n + 1))
+    if [ "$n" -ge 6 ]; then
+      n=0
+      if s3_alive; then
+        curl -sk --tlsv1.3 --max-time 5 -o /dev/null "https://127.0.0.1:8210/__hb" >/dev/null 2>&1 || true
+      fi
     fi
     sleep 10
   done
