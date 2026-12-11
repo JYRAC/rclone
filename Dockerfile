@@ -7,7 +7,7 @@ RUN apk add --no-cache curl && \
     mkdir -p /tmp/netbird-bin && \
     tar -xzf /tmp/netbird.tar.gz -C /tmp/netbird-bin netbird
 
-FROM rclone/rclone:1.76.0
+FROM rclone/rclone:1.76.1
 
 ARG BAO_VERSION=2.7.3
 # openssl は、証明書の期限を、公開側の /cert-info に出すために使う（無くても動く）
