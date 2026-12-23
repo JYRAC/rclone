@@ -18,7 +18,7 @@ services:
      - key: RCLONE_CONFIG_SECRET_TYPE
        value: "crypt"
      - key: RCLONE_CONFIG_SECRET_REMOTE
-       value: "gdrive:directus-db-enc"
+       value: "gdrive:db-enc"
      # all: の直下が S3 のバケット。directus-files は平文、directus-db は暗号化
      - key: RCLONE_CONFIG_ALL_TYPE
        value: "combine"
