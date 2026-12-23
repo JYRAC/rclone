@@ -23,7 +23,7 @@ services:
      - key: RCLONE_CONFIG_ALL_TYPE
        value: "combine"
      - key: RCLONE_CONFIG_ALL_UPSTREAMS
-       value: "directus-files=gdrive:directus-files directus-db=secret: vikunja-db=secret:vikunja-db"
+       value: "directus-files=gdrive:directus-files directus-db=secret: vikunja-db=secret:vikunja-db casdoor-db=secret:casdoor-db"
      - key: RCLONE_LOG_LEVEL
        value: "INFO"
      - key: RCLONE_USE_JSON_LOG
