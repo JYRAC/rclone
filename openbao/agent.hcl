@@ -33,6 +33,14 @@ env_template "RCLONE_AUTH_KEY" {
   contents = "\"{{ with secret \"kv/data/secrets/shared/rclone-gdrive\" }}{{ .Data.data.access_key }},{{ .Data.data.secret_key }}{{ end }}\""
 }
 
+env_template "CRYPT_PASSWORD" {
+  contents = "{{ with secret \"kv/data/secrets/rclone/config\" }}{{ .Data.data.crypt_password }}{{ end }}"
+}
+
+env_template "CRYPT_PASSWORD2" {
+  contents = "{{ with secret \"kv/data/secrets/rclone/config\" }}{{ .Data.data.crypt_password2 }}{{ end }}"
+}
+
 # rclone は、`env -u` を通して起動する。Agent が OpenBao に出るための設定（SOCKS5 のプロキシ、
 # OpenBao 向けの BAO_*）を、rclone に渡さないため。渡すと、Google Drive への通信まで、
 # NetBird の SOCKS5 に流れて、失敗する。
@@ -48,7 +56,7 @@ exec {
     "-u", "HTTPS_PROXY", "-u", "HTTP_PROXY", "-u", "NO_PROXY",
     "-u", "https_proxy", "-u", "http_proxy", "-u", "no_proxy",
     "-u", "BAO_ADDR", "-u", "BAO_CACERT", "-u", "BAO_TLS_SERVER_NAME", "-u", "BAO_CLIENT_TIMEOUT",
-    "/bin/sh", "-c", "exec rclone serve s3 gdrive: --addr \"127.0.0.1:8210\" --cert /tmp/tls/cert.pem --key /tmp/tls/key.pem --min-tls-version tls1.3 --poll-interval 0"
+    "/bin/sh", "-c", "export RCLONE_CONFIG_SECRET_PASSWORD=$(printf '%s' \"$CRYPT_PASSWORD\" | rclone obscure -) RCLONE_CONFIG_SECRET_PASSWORD2=$(printf '%s' \"$CRYPT_PASSWORD2\" | rclone obscure -); exec rclone serve s3 all: --addr \"127.0.0.1:8210\" --cert /tmp/tls/cert.pem --key /tmp/tls/key.pem --min-tls-version tls1.3 --poll-interval 0"
   ]
   restart_on_secret_changes = "always"
 }

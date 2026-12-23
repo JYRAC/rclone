@@ -11,8 +11,19 @@ services:
        value: "drive"
      - key: RCLONE_CONFIG_GDRIVE_SCOPE
        value: "drive"
-     - key: RCLONE_CONFIG_GDRIVE_ROOT_FOLDER_ID
-       value: "1JKruQklTVP1PhvMjguoUBM89BWxzBHWP"
+     # 共有ドライブの ID（Render の画面で入力する）
+     - key: RCLONE_CONFIG_GDRIVE_TEAM_DRIVE
+       sync: false
+     # secret: は、共有ドライブの directus-db-enc を暗号化する（パスワードは OpenBao から）
+     - key: RCLONE_CONFIG_SECRET_TYPE
+       value: "crypt"
+     - key: RCLONE_CONFIG_SECRET_REMOTE
+       value: "gdrive:directus-db-enc"
+     # all: の直下が S3 のバケット。directus-files は平文、directus-db は暗号化
+     - key: RCLONE_CONFIG_ALL_TYPE
+       value: "combine"
+     - key: RCLONE_CONFIG_ALL_UPSTREAMS
+       value: "directus-files=gdrive:directus-files directus-db=secret:"
      - key: RCLONE_LOG_LEVEL
        value: "INFO"
      - key: RCLONE_USE_JSON_LOG
