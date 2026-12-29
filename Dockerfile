@@ -1,6 +1,6 @@
 # NetBird クライアントを取得
 FROM alpine:3.25 AS netbird-download
-ARG NETBIRD_VERSION=0.86.0
+ARG NETBIRD_VERSION=0.86.1
 RUN apk add --no-cache curl && \
     curl -fsSL -o /tmp/netbird.tar.gz \
       "https://github.com/netbirdio/netbird/releases/download/v${NETBIRD_VERSION}/netbird_${NETBIRD_VERSION}_linux_amd64.tar.gz" && \
