@@ -1,4 +1,7 @@
 #!/bin/sh
+# 通信量の実験: NetBird の直接接続(P2P)の試行を止めて、中継だけにする。効果がなければ消す
+export NB_FORCE_RELAY=true
+
 set -e
 umask 077
 
@@ -181,12 +184,17 @@ cat /tmp/vault.hcl /etc/openbao/agent.hcl > /tmp/agent.hcl
   set +e
   export NB_DAEMON_ADDR=unix:///tmp/nb/netbird.sock
   tx() { awk 'NR>2 { sub(/:/, " "); if ($1 != "lo") t += $10 } END { printf "%.0f", t }' /proc/net/dev; }
+  udp() { awk '$1 == "Udp:" && $2 ~ /^[0-9]/ { print $5 }' /proc/net/snmp; }
   prev=$(tx)
+  prev_udp=$(udp)
   while :; do
     sleep "${NET_REPORT_SEC:-600}"
     now=$(tx)
     echo "NET total tx_bytes=$((now - prev))"
     prev=$now
+    now=$(udp)
+    echo "NET udp out_datagrams=$((now - prev_udp))"
+    prev_udp=$now
     netbird status -d 2>/dev/null | awk '
       /^ [^ ]+:$/        { name = $1; type = "" }
       /Connection type:/ { type = $3 }
